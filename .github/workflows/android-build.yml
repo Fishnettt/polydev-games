@@ -34,8 +34,8 @@ jobs:
       - name: Run Vite build
         run: npm run build
 
-      - name: Sync Capacitor web assets
-        run: npx cap sync android
+      - name: Copy Capacitor web assets
+        run: npx cap copy android
 
       - name: Set Android SDK path
         run: |
