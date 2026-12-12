@@ -29,26 +29,37 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install
 
       - name: Run Vite build
         run: npm run build
 
+      - name: Set Android SDK path
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          ls $ANDROID_HOME 2>/dev/null || echo "ANDROID_HOME not found at $ANDROID_HOME"
+          ls /usr/lib/android-sdk 2>/dev/null || echo "not at /usr/lib/android-sdk"
+
       - name: Accept Android SDK licenses
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
-
-      - name: Install Android SDK components
-        run: |
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "build-tools;34.0.0" "platforms;android-34"
+          if [ -d "$ANDROID_HOME/cmdline-tools/latest/bin" ]; then
+            yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
+          elif [ -d "/usr/lib/android-sdk/cmdline-tools/latest/bin" ]; then
+            yes | /usr/lib/android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses
+          else
+            echo "cmdline-tools not found, skipping license acceptance"
+          fi
 
       - name: Build Android APK
         run: |
           cd android
-          ./gradlew assembleRelease --no-daemon
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon -Dorg.gradle.jvmargs=-Xmx4g
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: orb-rush-apk
           path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
