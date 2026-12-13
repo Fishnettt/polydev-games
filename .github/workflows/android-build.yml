@@ -34,6 +34,9 @@ jobs:
       - name: Run Vite build
         run: npm run build
 
+      - name: Remove existing android folder
+        run: rm -rf android
+
       - name: Add Android platform
         run: npx cap add android
 
