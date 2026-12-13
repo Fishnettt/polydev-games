@@ -34,8 +34,14 @@ jobs:
       - name: Run Vite build
         run: npm run build
 
+      - name: Remove existing android folder
+        run: rm -rf android
+
       - name: Add Android platform
-        run: npx cap add android 2>&1 || (echo "Failed to add android, trying with verbose..." && npx cap add android --verbose 2>&1)
+        run: npx cap add android
+
+      - name: Copy Capacitor web assets
+        run: npx cap copy android
 
       - name: Build Android APK
         run: |
